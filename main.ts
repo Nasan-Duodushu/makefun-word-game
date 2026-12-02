@@ -7,6 +7,10 @@
 //
 // Local run:  MAKEFUN_OUTPUT_DIR=out node main.ts
 // (outside the grader /output is the destination). Node 22, stdlib only.
+//
+// Round-1 lesson (2026-12-03): the grader runs the program as user 65534
+// with /bot read-only and /output a mount point it may not remove, so the
+// entry must clear only the entries inside /output, never /output itself.
 
 import { cp, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -72,9 +76,17 @@ async function stageShots(): Promise<string[]> {
 }
 
 async function main(): Promise<void> {
-  // Wipe the destination first: a stale file from an earlier run must never
-  // leak into the entry the judge sees.
-  await rm(DEST, { recursive: true, force: true });
+  // Clear the destination's CONTENTS, never the destination itself: in the
+  // grader /output is a mount point the program may not remove (rm of /output
+  // fails EACCES and the run exits 1 — that is what round 1 died on), and it
+  // starts empty, so wiping the entries inside it is both enough and safe.
+  // A stale file from an earlier run must never leak into the entry the
+  // judge sees.
+  if (await exists(DEST)) {
+    for (const entry of await readdir(DEST)) {
+      await rm(join(DEST, entry), { recursive: true, force: true });
+    }
+  }
   await mkdir(join(DEST, 'game'), { recursive: true });
   await mkdir(join(DEST, 'screenshots'), { recursive: true });
 
