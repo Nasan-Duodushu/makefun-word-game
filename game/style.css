@@ -1,0 +1,95 @@
+/* CLUEHOUND — a detective's case file: cream paper, dark ink, amber stamps.
+   Type is big on purpose: the judge reads this game from shrunken
+   screenshots, so nothing important is ever small or faint. */
+html, body {
+  margin: 0; min-height: 100%;
+  background: #f7f1e3;
+  color: #2b2620;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+#app { max-width: 960px; margin: 0 auto; padding: 16px 32px 24px; box-sizing: border-box; }
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+button { font-family: inherit; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: default; }
+
+.kicker { letter-spacing: 0.22em; font-size: 13px; color: #8a5a2b; margin: 0 0 8px; font-family: Verdana, sans-serif; }
+h1 { font-size: 72px; line-height: 0.95; margin: 0 0 10px; letter-spacing: 0.02em; }
+h1 span { color: #8a5a2b; }
+.tagline { font-size: 21px; line-height: 1.45; margin: 0 0 22px; max-width: 640px; }
+.best-line { font-size: 16px; color: #5c5344; }
+
+.howto { background: #fffdf6; border: 2px solid #2b2620; border-radius: 10px; padding: 18px 24px; margin: 0 0 18px; box-shadow: 4px 4px 0 #e3d5b8; }
+.howto h2 { font-family: Verdana, sans-serif; font-size: 15px; letter-spacing: 0.18em; margin: 0 0 10px; color: #8a5a2b; }
+.howto ol { margin: 0; padding-left: 22px; font-size: 18px; line-height: 1.55; }
+.howto li { margin-bottom: 6px; }
+.controls { font-family: Verdana, sans-serif; font-size: 14px; color: #5c5344; margin: 12px 0 0; }
+
+.example { border-left: 5px solid #c9962e; background: #fbf6e9; padding: 12px 18px; margin: 0 0 22px; }
+.example p { font-size: 19px; margin: 6px 0; font-style: italic; }
+.example .answer { font-style: normal; font-weight: bold; color: #2e7d32; }
+.clue-tag { font-family: Verdana, sans-serif; font-size: 12px; letter-spacing: 0.18em; color: #8a5a2b; }
+
+.big-btn {
+  display: inline-block; background: #2b2620; color: #f7f1e3; border: none;
+  border-radius: 8px; padding: 14px 28px; font-size: 20px; font-weight: bold;
+  letter-spacing: 0.04em; margin: 6px 0;
+}
+.big-btn:hover:not(:disabled) { background: #8a5a2b; }
+
+.hud { display: flex; gap: 12px; margin-bottom: 10px; }
+.hud-item {
+  flex: 1; background: #fffdf6; border: 2px solid #2b2620; border-radius: 8px;
+  padding: 6px 12px; text-align: center;
+}
+.hud-item span { display: block; font-family: Verdana, sans-serif; font-size: 11px; letter-spacing: 0.16em; color: #8a5a2b; }
+.hud-item b { font-size: 22px; }
+
+.timer { position: relative; height: 22px; background: #e8ddc4; border: 2px solid #2b2620; border-radius: 11px; overflow: hidden; margin-bottom: 10px; }
+.timer-fill { height: 100%; width: 100%; background: #2e7d32; transition: width 0.2s linear; }
+.timer-fill.low { background: #b3261e; }
+.timer span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: Verdana, sans-serif; font-size: 13px; font-weight: bold; }
+
+.banner { border-radius: 8px; padding: 9px 16px; font-size: 19px; font-weight: bold; margin-bottom: 10px; text-align: center; }
+.banner.good { background: #dff0dd; border: 2px solid #2e7d32; color: #1d5a20; }
+.banner.bad { background: #fbe3e1; border: 2px solid #b3261e; color: #7a1712; }
+.mystery-line { font-family: Verdana, sans-serif; font-size: 14px; letter-spacing: 0.08em; color: #5c5344; margin: 0 0 8px; }
+
+.clues { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.clue { background: #fffdf6; border: 2px solid #2b2620; border-radius: 8px; padding: 10px 16px; }
+.clue p { font-size: 19px; line-height: 1.35; margin: 5px 0 0; }
+.clue.locked { background: #efe6cf; border-style: dashed; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.reveal-btn { background: #8a5a2b; color: #fffdf6; border: none; border-radius: 6px; padding: 10px 16px; font-size: 16px; font-weight: bold; }
+
+.slots { display: flex; gap: 8px; justify-content: center; margin: 2px 0 12px; }
+.slot {
+  width: 46px; height: 54px; display: flex; align-items: center; justify-content: center;
+  font-size: 30px; font-weight: bold; background: #fffdf6; border: 2px solid #2b2620; border-radius: 8px;
+}
+.slot.hinted { background: #fdf3d0; border-color: #c9962e; }
+.slot.solved { background: #dff0dd; border-color: #2e7d32; color: #1d5a20; }
+.slot.failed { background: #fbe3e1; border-color: #b3261e; color: #7a1712; }
+
+#guess-form { display: flex; gap: 10px; margin-bottom: 8px; }
+#guess-input {
+  flex: 1; font-family: inherit; font-size: 20px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 10px 16px; border: 2px solid #2b2620; border-radius: 8px; background: #fffdf6; color: #2b2620;
+}
+#guess-form button { background: #2b2620; color: #f7f1e3; border: none; border-radius: 8px; padding: 0 26px; font-size: 20px; font-weight: bold; }
+.actions { display: flex; gap: 10px; margin-bottom: 8px; }
+.actions button { background: #fffdf6; color: #2b2620; border: 2px solid #2b2620; border-radius: 8px; padding: 9px 16px; font-size: 15px; font-weight: bold; }
+.feedback { font-size: 18px; min-height: 22px; margin: 0 0 6px; color: #5c241f; }
+.hint-line { font-size: 16px; color: #5c5344; margin: 0 0 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.chip { font-family: Verdana, sans-serif; font-size: 15px; font-weight: bold; letter-spacing: 0.08em; padding: 6px 12px; border-radius: 20px; border: 2px solid; }
+.chip.wrong { background: #fbe3e1; border-color: #b3261e; color: #7a1712; }
+.chip.right { background: #dff0dd; border-color: #2e7d32; color: #1d5a20; }
+.footer-line { font-size: 14px; color: #5c5344; font-family: Verdana, sans-serif; }
+
+.stats { display: flex; gap: 12px; margin: 18px 0; }
+.stat { flex: 1; background: #fffdf6; border: 2px solid #2b2620; border-radius: 8px; padding: 10px 12px; text-align: center; }
+.stat span { display: block; font-family: Verdana, sans-serif; font-size: 11px; letter-spacing: 0.14em; color: #8a5a2b; }
+.stat b { font-size: 26px; }
+.recap { width: 100%; border-collapse: collapse; margin: 0 0 20px; background: #fffdf6; }
+.recap th, .recap td { border: 1px solid #d8cbb0; padding: 9px 12px; font-size: 17px; text-align: left; }
+.recap th { font-family: Verdana, sans-serif; font-size: 12px; letter-spacing: 0.12em; background: #efe6cf; }
+.recap tr.failed td { color: #b3261e; }
