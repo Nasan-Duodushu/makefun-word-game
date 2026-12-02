@@ -12,7 +12,7 @@
 // with /bot read-only and /output a mount point it may not remove, so the
 // entry must clear only the entries inside /output, never /output itself.
 
-import { cp, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -39,6 +39,21 @@ async function exists(path: string): Promise<boolean> {
     return true;
   } catch {
     return false;
+  }
+}
+
+// A staged copy keeps its source's mode, so a file copied out of the
+// read-only repository is 0444 and its directories 0555. Make an entry
+// writable (recursively) before removing it.
+async function makeWritable(path: string): Promise<void> {
+  const info = await stat(path);
+  if (info.isDirectory()) {
+    await chmod(path, 0o755);
+    for (const entry of await readdir(path)) {
+      await makeWritable(join(path, entry));
+    }
+  } else {
+    await chmod(path, 0o644);
   }
 }
 
@@ -81,9 +96,12 @@ async function main(): Promise<void> {
   // fails EACCES and the run exits 1 — that is what round 1 died on), and it
   // starts empty, so wiping the entries inside it is both enough and safe.
   // A stale file from an earlier run must never leak into the entry the
-  // judge sees.
+  // judge sees. Staged copies keep their source's read-only mode (0444), so
+  // make each entry writable before removing it — otherwise a second run
+  // into the same output directory cannot clear the first run's files.
   if (await exists(DEST)) {
     for (const entry of await readdir(DEST)) {
+      await makeWritable(join(DEST, entry));
       await rm(join(DEST, entry), { recursive: true, force: true });
     }
   }
